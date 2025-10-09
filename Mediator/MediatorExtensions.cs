@@ -6,8 +6,8 @@ public static class MediatorExtensions
     {
         services.AddMediatR(config =>
                 config.RegisterServicesFromAssemblies(assembly))
-            .AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationPipelineBehavior<,>))
             .AddTransient(typeof(IPipelineBehavior<,>), typeof(IdempotencyBehavior<,>))
+            .AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationPipelineBehavior<,>))
             .AddTransient(typeof(IPipelineBehavior<,>), typeof(TransactionBehavior<,>))
             .AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
 

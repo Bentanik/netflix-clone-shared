@@ -1,4 +1,4 @@
-﻿namespace netflix_clone_shared.Exceptions;
+﻿namespace netflix_clone_shared.Exceptions.Base;
 
 public abstract class AuthorizeException : DomainException
 {

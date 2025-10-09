@@ -1,4 +1,6 @@
-﻿namespace netflix_clone_shared.Mediator;
+﻿using netflix_clone_shared.Exceptions.Base;
+
+namespace netflix_clone_shared.Mediator;
 
 public class MediatRMessageBus : IMessageBus
 {
