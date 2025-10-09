@@ -1,0 +1,15 @@
+﻿// External libraries
+global using MediatR;
+global using FluentValidation;
+global using System.Text.Json;
+global using Microsoft.Extensions.Caching.Memory;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging;
+global using System.Reflection.Metadata;
+global using Microsoft.AspNetCore.Http;
+
+// Project namespaces
+global using netflix_clone_shared.Idempotence;
+global using netflix_clone_shared.Behaviors;
+global using netflix_clone_shared.Results;
+global using netflix_clone_shared.Exceptions;
