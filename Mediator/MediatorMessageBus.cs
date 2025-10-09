@@ -3,18 +3,77 @@
 public class MediatRMessageBus : IMessageBus
 {
     private readonly ISender _sender;
+    private readonly ILogger<MediatRMessageBus> _logger;
 
-    public MediatRMessageBus(ISender sender)
+    public MediatRMessageBus(ISender sender, ILogger<MediatRMessageBus> logger)
     {
         _sender = sender;
+        _logger = logger;
     }
 
-    public Task<Result> Send(ICommand command, CancellationToken cancellationToken = default) =>
-        _sender.Send(command, cancellationToken);
+    public async Task<Result> Send(ICommand command, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _sender.Send(command, cancellationToken);
+        }
+        catch (FluentValidation.ValidationException vex)
+        {
+            var errors = vex.Errors.Select(e => new Error("VALIDATION_ERROR", e.ErrorMessage));
+            return Result.Failure(errors);
+        }
+        catch (DomainException dex)
+        {
+            return Result.Failure(new[] { new Error(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "MessageBus.Send(ICommand) failed for {CommandType}", command?.GetType().Name);
+            return Result.Failure(new[] { new Error("INTERNAL_ERROR", ex.Message) });
+        }
+    }
 
-    public Task<Result<TResponse>> Send<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken = default) =>
-        _sender.Send(command, cancellationToken);
+    public async Task<Result<TResponse>> Send<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _sender.Send(command, cancellationToken);
+        }
+        catch (FluentValidation.ValidationException vex)
+        {
+            var errors = vex.Errors.Select(e => new Error("VALIDATION_ERROR", e.ErrorMessage));
+            return Result.Failure<TResponse>(errors);
+        }
+        catch (DomainException dex)
+        {
+            return Result.Failure<TResponse>(new[] { new Error(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "MessageBus.Send(ICommand<TResponse>) failed for {CommandType}", command?.GetType().Name);
+            return Result.Failure<TResponse>(new[] { new Error("INTERNAL_ERROR", ex.Message) });
+        }
+    }
 
-    public Task<Result<TResponse>> Send<TResponse>(IQuery<TResponse> query, CancellationToken cancellationToken = default) =>
-        _sender.Send(query, cancellationToken);
+    public async Task<Result<TResponse>> Send<TResponse>(IQuery<TResponse> query, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _sender.Send(query, cancellationToken);
+        }
+        catch (FluentValidation.ValidationException vex)
+        {
+            var errors = vex.Errors.Select(e => new Error("VALIDATION_ERROR", e.ErrorMessage));
+            return Result.Failure<TResponse>(errors);
+        }
+        catch (DomainException dex)
+        {
+            return Result.Failure<TResponse>(new[] { new Error(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "MessageBus.Send(IQuery<TResponse>) failed for {QueryType}", query?.GetType().Name);
+            return Result.Failure<TResponse>(new[] { new Error("INTERNAL_ERROR", ex.Message) });
+        }
+    }
 }
