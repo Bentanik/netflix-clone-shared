@@ -1,6 +1,4 @@
-﻿using netflix_clone_shared.Exceptions.Base;
-
-namespace netflix_clone_shared.Middlewares;
+﻿namespace netflix_clone_shared.Middlewares;
 
 public class ExceptionHandlingMiddleware : IMiddleware
 {

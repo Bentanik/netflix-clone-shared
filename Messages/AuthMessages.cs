@@ -7,4 +7,10 @@ public enum AuthMessages
 
     [Message("Email exist", "AUTH_02")]
     EmailExist,
+
+    [Message("Email or password is incorrect", "AUTH_03")]
+    InvalidCredentials,
+
+    [Message("Login successfully", "AUTH_04")]
+    LoginSuccessfully,
 }
