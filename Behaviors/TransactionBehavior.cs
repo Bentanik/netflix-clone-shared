@@ -18,11 +18,11 @@ public class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
+        if (!IsCommand())
+            return await next();
+
         try
         {
-            if (!IsCommand())
-                return await next();
-
             await _uow.BeginTransactionAsync(cancellationToken);
 
             var response = await next();
