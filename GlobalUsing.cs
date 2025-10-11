@@ -14,4 +14,3 @@ global using netflix_clone_shared.Behaviors;
 global using netflix_clone_shared.Results;
 global using netflix_clone_shared.CQRS;
 global using netflix_clone_shared.Exceptions.Base;
-global using netflix_clone_shared.Messages;

@@ -1,4 +1,4 @@
-﻿namespace netflix_clone_shared.Messages;
+namespace netflix_clone_shared.Messages;
 
 public enum AppMessages
 {

@@ -1,7 +1,7 @@
-﻿namespace netflix_clone_shared.Messages;
+namespace netflix_clone_shared.Messages;
 
 [AttributeUsage(AttributeTargets.Field)]
-sealed class MessageAttribute(string message, string code) : Attribute
+public sealed class MessageAttribute(string message, string code) : Attribute
 {
     public string Message { get; } = message;
     public string Code { get; } = code;
