@@ -1,6 +1,4 @@
-﻿using FluentValidation.Results;
-
-namespace netflix_clone_shared.Behaviors;
+﻿namespace netflix_clone_shared.Behaviors;
 
 public class ValidationPipelineBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
