@@ -1,6 +1,4 @@
-﻿using netflix_clone_shared.Exceptions.Base;
-
-namespace netflix_clone_shared.Mediator;
+﻿namespace netflix_clone_shared.Mediator;
 
 public class MediatRMessageBus : IMessageBus
 {
@@ -13,7 +11,7 @@ public class MediatRMessageBus : IMessageBus
         _logger = logger;
     }
 
-    public async Task<Result> Send(ICommand command, CancellationToken cancellationToken = default)
+    public async Task<Result<object>> Send(ICommand command, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -21,17 +19,19 @@ public class MediatRMessageBus : IMessageBus
         }
         catch (FluentValidation.ValidationException vex)
         {
-            var errors = vex.Errors.Select(e => new Error("VALIDATION_ERROR", e.ErrorMessage));
-            return Result.Failure(errors);
+            var errors = vex.Errors.Select(e => new Error<string>("VALIDATION_ERROR", e.ErrorMessage));
+            return Result<object>.Failure(errors);
         }
         catch (DomainException dex)
         {
-            return Result.Failure(new[] { new Error(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) });
+            var errors = new[] { new Error<string>(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) };
+            return Result<object>.Failure(errors);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "MessageBus.Send(ICommand) failed for {CommandType}", command?.GetType().Name);
-            return Result.Failure(new[] { new Error("INTERNAL_ERROR", ex.Message) });
+            var errors = new[] { new Error<string>("INTERNAL_ERROR", ex.Message) };
+            return Result<object>.Failure(errors);
         }
     }
 
@@ -43,17 +43,19 @@ public class MediatRMessageBus : IMessageBus
         }
         catch (FluentValidation.ValidationException vex)
         {
-            var errors = vex.Errors.Select(e => new Error("VALIDATION_ERROR", e.ErrorMessage));
-            return Result.Failure<TResponse>(errors);
+            var errors = vex.Errors.Select(e => new Error<string>("VALIDATION_ERROR", e.ErrorMessage));
+            return Result<TResponse>.Failure(errors);
         }
         catch (DomainException dex)
         {
-            return Result.Failure<TResponse>(new[] { new Error(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) });
+            var errors = new[] { new Error<string>(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) };
+            return Result<TResponse>.Failure(errors);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "MessageBus.Send(ICommand<TResponse>) failed for {CommandType}", command?.GetType().Name);
-            return Result.Failure<TResponse>(new[] { new Error("INTERNAL_ERROR", ex.Message) });
+            var errors = new[] { new Error<string>("INTERNAL_ERROR", ex.Message) };
+            return Result<TResponse>.Failure(errors);
         }
     }
 
@@ -65,17 +67,19 @@ public class MediatRMessageBus : IMessageBus
         }
         catch (FluentValidation.ValidationException vex)
         {
-            var errors = vex.Errors.Select(e => new Error("VALIDATION_ERROR", e.ErrorMessage));
-            return Result.Failure<TResponse>(errors);
+            var errors = vex.Errors.Select(e => new Error<string>("VALIDATION_ERROR", e.ErrorMessage));
+            return Result<TResponse>.Failure(errors);
         }
         catch (DomainException dex)
         {
-            return Result.Failure<TResponse>(new[] { new Error(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) });
+            var errors = new[] { new Error<string>(dex.ErrorCode ?? "DOMAIN_ERROR", dex.Message) };
+            return Result<TResponse>.Failure(errors);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "MessageBus.Send(IQuery<TResponse>) failed for {QueryType}", query?.GetType().Name);
-            return Result.Failure<TResponse>(new[] { new Error("INTERNAL_ERROR", ex.Message) });
+            var errors = new[] { new Error<string>("INTERNAL_ERROR", ex.Message) };
+            return Result<TResponse>.Failure(errors);
         }
     }
 }

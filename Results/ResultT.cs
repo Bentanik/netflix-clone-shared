@@ -1,5 +1,1 @@
-﻿namespace netflix_clone_shared.Results;
-
-public abstract class Result<T> : Result
-{
-}
+﻿// This file is no longer needed - ResultT is now the main Result class

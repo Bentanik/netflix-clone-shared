@@ -1,15 +1,12 @@
 ﻿namespace netflix_clone_shared.Results;
 
-public class Failure : Result
+public sealed class Failure<T> : Result<T>
 {
-    public IReadOnlyList<Error> Errors { get; }
+    public IReadOnlyList<Error<object>> Errors { get; }
 
-    internal Failure(IEnumerable<Error> errors)
+    internal Failure(IEnumerable<Error<object>> errors)
     {
         IsSuccess = false;
-        Errors = [.. errors];
+        Errors = errors.ToList();
     }
-
-    internal Failure(Error error)
-        : this([error]) { }
 }

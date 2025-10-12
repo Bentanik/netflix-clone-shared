@@ -1,6 +1,6 @@
 ﻿namespace netflix_clone_shared.CQRS;
 
-public interface ICommandHandler<in TCommand> : IRequestHandler<TCommand, Result>
+public interface ICommandHandler<in TCommand> : IRequestHandler<TCommand, Result<object>>
     where TCommand : ICommand
 {
 }

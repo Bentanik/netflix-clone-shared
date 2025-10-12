@@ -2,7 +2,6 @@
 
 public class ValidationPipelineBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
-    where TResponse : Result
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -23,30 +22,26 @@ public class ValidationPipelineBehavior<TRequest, TResponse> : IPipelineBehavior
             .Select(v => v.Validate(request))
             .SelectMany(r => r.Errors)
             .Where(f => f is not null)
-            .Select(f => new Error(f.PropertyName, f.ErrorMessage))
+            .Select(f => new Error<string>(f.PropertyName, f.ErrorMessage))
             .Distinct()
             .ToArray();
 
         if (errors.Length != 0)
         {
-            // Non-generic Result
-            if (typeof(TResponse) == typeof(Result))
-            {
-                return (TResponse)(object)Result.Failure(errors);
-            }
-
-            // Generic Result<T>
+            // Check if TResponse is Result<T>
             if (typeof(TResponse).IsGenericType &&
                 typeof(TResponse).GetGenericTypeDefinition() == typeof(Result<>))
             {
                 var dataType = typeof(TResponse).GetGenericArguments()[0];
 
-                var method = typeof(Result).GetMethods(BindingFlags.Public | BindingFlags.Static)
-                    .FirstOrDefault(m => m.Name == nameof(Result.Failure) && m.IsGenericMethod);
+                // Get the Failure method from Result<T>
+                var resultType = typeof(Result<>).MakeGenericType(dataType);
+                var method = resultType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+                    .FirstOrDefault(m => m.Name == nameof(Result<object>.Failure) && m.IsGenericMethod);
 
                 if (method is not null)
                 {
-                    var generic = method.MakeGenericMethod(dataType);
+                    var generic = method.MakeGenericMethod(typeof(string));
                     var validationResult = generic.Invoke(null, new object?[] { errors })!;
                     return (TResponse)validationResult;
                 }
